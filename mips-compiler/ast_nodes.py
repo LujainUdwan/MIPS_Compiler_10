@@ -1,109 +1,154 @@
-"""The AST: what the parser builds and every later stage reads. Python 3.10+."""
+from __future__ import annotations
+
 from dataclasses import dataclass
 
-# ---------- expressions ----------
-@dataclass
-class Num:
-    value: int
-    line: int = 0
+
+# ============================================================
+# Base classes
+# ============================================================
+
+class ASTNode:
+    """Base class for every AST node."""
+    pass
+
+
+class Expression(ASTNode):
+    """Base class for expressions that produce values."""
+    pass
+
+
+class Statement(ASTNode):
+    """Base class for executable statements."""
+    pass
+
+
+# ============================================================
+# Program and functions
+# ============================================================
 
 @dataclass
-class Var:
+class Program(ASTNode):
+    functions: list[FunctionDecl]
+    main: MainFunction
+
+
+@dataclass
+class Parameter(ASTNode):
     name: str
-    line: int = 0
+
 
 @dataclass
-class ArrayRef:            # a[i]
+class FunctionDecl(ASTNode):
     name: str
-    index: object
-    line: int = 0
+    parameters: list[Parameter]
+    body: Block
+
 
 @dataclass
-class BinOp:               # op is '+', '-' or '*'
-    op: str
-    left: object
-    right: object
-    line: int = 0
+class MainFunction(ASTNode):
+    body: Block
+
+
+# ============================================================
+# Blocks and statements
+# ============================================================
 
 @dataclass
-class Call:                # f(x, y)
+class Block(Statement):
+    statements: list[Statement]
+
+
+@dataclass
+class VariableDecl(Statement):
     name: str
-    args: list
-    line: int = 0
+    initializer: Expression | None = None
+
 
 @dataclass
-class Compare:             # op is < > <= >= == !=
-    op: str
-    left: object
-    right: object
-    line: int = 0
-
-@dataclass
-class Ternary:             # (cond) ? if_true : if_false
-    cond: Compare
-    if_true: object
-    if_false: object
-    line: int = 0
-
-# ---------- statements ----------
-@dataclass
-class VarDecl:             # int x;  or  int x = 3;
-    name: str
-    init: object           # expression, Ternary, or None
-    line: int = 0
-
-@dataclass
-class ArrayDecl:           # int a[5];
+class ArrayDecl(Statement):
     name: str
     size: int
-    line: int = 0
+
 
 @dataclass
-class Assign:
-    target: object         # Var or ArrayRef
-    value: object          # expression or Ternary
-    line: int = 0
-
-@dataclass
-class If:
-    cond: Compare
-    then_body: list
-    else_body: list        # [] when there is no else
-    line: int = 0
-
-@dataclass
-class While:
-    cond: Compare
-    body: list
-    line: int = 0
-
-@dataclass
-class For:
-    init: Assign
-    cond: Compare
-    step: Assign
-    body: list
-    line: int = 0
-
-@dataclass
-class Print:
-    value: object
-    line: int = 0
-
-@dataclass
-class Return:
-    value: object
-    line: int = 0
-
-# ---------- top level ----------
-@dataclass
-class Function:
+class Assignment(Statement):
     name: str
-    params: list           # list of names (str)
-    body: list
-    line: int = 0
+    expression: Expression
+
 
 @dataclass
-class Program:
-    functions: list
-    body: list             # top-level statements = main
+class ArrayAssignment(Statement):
+    name: str
+    index: Expression
+    expression: Expression
+
+
+@dataclass
+class PrintStatement(Statement):
+    expression: Expression
+
+
+@dataclass
+class ReturnStatement(Statement):
+    expression: Expression
+
+
+@dataclass
+class IfStatement(Statement):
+    condition: Expression
+    then_block: Block
+    else_block: Block | None = None
+
+
+@dataclass
+class WhileStatement(Statement):
+    condition: Expression
+    body: Block
+
+
+@dataclass
+class ForStatement(Statement):
+    init: Assignment
+    condition: Expression
+    update: Assignment
+    body: Block
+
+
+# ============================================================
+# Expressions
+# ============================================================
+
+@dataclass
+class IntegerLiteral(Expression):
+    value: int
+
+
+@dataclass
+class Variable(Expression):
+    name: str
+
+
+@dataclass
+class ArrayAccess(Expression):
+    name: str
+    index: Expression
+
+
+@dataclass
+class FunctionCall(Expression):
+    name: str
+    arguments: list[Expression]
+
+
+@dataclass
+class BinaryOp(Expression):
+    left: Expression
+    operator: str
+    right: Expression
+
+
+@dataclass
+class TernaryOp(Expression):
+    condition: Expression
+    true_expression: Expression
+    false_expression: Expression
