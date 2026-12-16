@@ -41,6 +41,12 @@ class Emitter:
     def reset_regs(self):       # call at the start of each statement
         self._reg = 0
 
+    def free_after(self, reg):  # registers above reg are no longer needed
+        self._reg = int(reg[2:]) + 1
+
+    def live_regs(self):        # registers currently holding values
+        return [f"$t{i}" for i in range(self._reg)]
+
     def var(self, name):        # memory label for a variable
         if self.scope:
             return f"f{len(self.scope)}_{self.scope}_{name}"
