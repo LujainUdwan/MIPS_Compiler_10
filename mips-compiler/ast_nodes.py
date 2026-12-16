@@ -8,8 +8,14 @@ from dataclasses import dataclass
 # ============================================================
 
 class ASTNode:
-    """Base class for every AST node."""
-    pass
+    """Base class for every AST node.
+
+    `line` is the source line the node starts on. The parser sets it after
+    building the node, so error messages can say where a problem is. It is a
+    plain class attribute, not a dataclass field, so it does not change how
+    nodes are created or compared (IntegerLiteral(5) == IntegerLiteral(5)).
+    """
+    line = 0
 
 
 class Expression(ASTNode):

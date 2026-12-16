@@ -61,6 +61,11 @@ class Parser:
 
         return self.advance()
 
+    def at(self, node, token):
+        """Record the token's line on the node, for error messages."""
+        node.line = token.line
+        return node
+
     # --------------------------------------------------------
     # program = { function_decl }, main_function
     # --------------------------------------------------------
@@ -88,7 +93,8 @@ class Parser:
 
     def parse_function(self):
         self.consume("INT")
-        name = self.consume("IDENTIFIER").value
+        name_token = self.consume("IDENTIFIER")
+        name = name_token.value
 
         self.consume("LPAREN")
         parameters = self.parse_parameters()
@@ -96,11 +102,11 @@ class Parser:
 
         body = self.parse_block()
 
-        return FunctionDecl(
+        return self.at(FunctionDecl(
             name=name,
             parameters=parameters,
             body=body,
-        )
+        ), name_token)
 
     def parse_main(self):
         self.consume("INT")
@@ -117,7 +123,7 @@ class Parser:
 
         body = self.parse_block()
 
-        return MainFunction(body=body)
+        return self.at(MainFunction(body=body), name)
 
     def parse_parameters(self):
         parameters = []
@@ -127,8 +133,10 @@ class Parser:
 
         while True:
             self.consume("INT", "Expected int in parameter")
-            name = self.consume("IDENTIFIER").value
-            parameters.append(Parameter(name=name))
+            name_token = self.consume("IDENTIFIER")
+            parameters.append(
+                self.at(Parameter(name=name_token.value), name_token)
+            )
 
             if not self.match("COMMA"):
                 break
@@ -140,7 +148,7 @@ class Parser:
     # --------------------------------------------------------
 
     def parse_block(self):
-        self.consume("LBRACE")
+        brace = self.consume("LBRACE")
         statements = []
 
         while self.current().type not in ("RBRACE", "EOF"):
@@ -148,7 +156,7 @@ class Parser:
 
         self.consume("RBRACE", "Expected '}' to close block")
 
-        return Block(statements=statements)
+        return self.at(Block(statements=statements), brace)
 
     def parse_statement(self):
         token_type = self.current().type
@@ -189,7 +197,8 @@ class Parser:
 
     def parse_declaration(self):
         self.consume("INT")
-        name = self.consume("IDENTIFIER").value
+        name_token = self.consume("IDENTIFIER")
+        name = name_token.value
 
         # Array declaration: int numbers[10];
         if self.match("LBRACKET"):
@@ -208,7 +217,7 @@ class Parser:
             self.consume("RBRACKET")
             self.consume("SEMICOLON")
 
-            return ArrayDecl(name=name, size=size)
+            return self.at(ArrayDecl(name=name, size=size), name_token)
 
         # Variable declaration: int x; or int x = 5;
         initializer = None
@@ -218,22 +227,24 @@ class Parser:
 
         self.consume("SEMICOLON")
 
-        return VariableDecl(
+        return self.at(VariableDecl(
             name=name,
             initializer=initializer,
-        )
+        ), name_token)
 
     # --------------------------------------------------------
     # Assignments
     # --------------------------------------------------------
 
     def parse_assignment_statement(self):
-        name = self.consume("IDENTIFIER").value
-        assignment = self.parse_assignment_after_name(name)
+        name_token = self.consume("IDENTIFIER")
+        assignment = self.parse_assignment_after_name(name_token)
         self.consume("SEMICOLON")
         return assignment
 
-    def parse_assignment_after_name(self, name):
+    def parse_assignment_after_name(self, name_token):
+        name = name_token.value
+
         # Array assignment: numbers[index] = value
         if self.match("LBRACKET"):
             index = self.parse_expression()
@@ -241,48 +252,48 @@ class Parser:
             self.consume("ASSIGN")
             expression = self.parse_expression()
 
-            return ArrayAssignment(
+            return self.at(ArrayAssignment(
                 name=name,
                 index=index,
                 expression=expression,
-            )
+            ), name_token)
 
         # Scalar assignment: x = value
         self.consume("ASSIGN")
 
         expression = self.parse_expression()
 
-        return Assignment(
+        return self.at(Assignment(
             name=name,
             expression=expression,
-        )
+        ), name_token)
 
     # --------------------------------------------------------
     # print and return
     # --------------------------------------------------------
 
     def parse_print(self):
-        self.consume("PRINT")
+        keyword = self.consume("PRINT")
         self.consume("LPAREN")
         expression = self.parse_expression()
         self.consume("RPAREN")
         self.consume("SEMICOLON")
 
-        return PrintStatement(expression=expression)
+        return self.at(PrintStatement(expression=expression), keyword)
 
     def parse_return(self):
-        self.consume("RETURN")
+        keyword = self.consume("RETURN")
         expression = self.parse_expression()
         self.consume("SEMICOLON")
 
-        return ReturnStatement(expression=expression)
+        return self.at(ReturnStatement(expression=expression), keyword)
 
     # --------------------------------------------------------
     # Conditions and control flow
     # --------------------------------------------------------
 
     def parse_if(self):
-        self.consume("IF")
+        keyword = self.consume("IF")
         self.consume("LPAREN")
         condition = self.parse_comparison()
         self.consume("RPAREN")
@@ -293,31 +304,31 @@ class Parser:
         if self.match("ELSE"):
             else_block = self.parse_block()
 
-        return IfStatement(
+        return self.at(IfStatement(
             condition=condition,
             then_block=then_block,
             else_block=else_block,
-        )
+        ), keyword)
 
     def parse_while(self):
-        self.consume("WHILE")
+        keyword = self.consume("WHILE")
         self.consume("LPAREN")
         condition = self.parse_comparison()
         self.consume("RPAREN")
 
         body = self.parse_block()
 
-        return WhileStatement(
+        return self.at(WhileStatement(
             condition=condition,
             body=body,
-        )
+        ), keyword)
 
     def parse_for(self):
-        self.consume("FOR")
+        keyword = self.consume("FOR")
         self.consume("LPAREN")
 
         # for_init = identifier "=" expression
-        init_name = self.consume("IDENTIFIER").value
+        init_name = self.consume("IDENTIFIER")
         init = self.parse_assignment_after_name(init_name)
         self.consume("SEMICOLON")
 
@@ -325,7 +336,7 @@ class Parser:
         self.consume("SEMICOLON")
 
         # for_update = identifier "=" expression
-        update_name = self.consume("IDENTIFIER").value
+        update_name = self.consume("IDENTIFIER")
         update = self.parse_assignment_after_name(update_name)
 
         self.consume("RPAREN")
@@ -342,12 +353,12 @@ class Parser:
                 "Array assignment is not allowed in for update"
             )
 
-        return ForStatement(
+        return self.at(ForStatement(
             init=init,
             condition=condition,
             update=update,
             body=body,
-        )
+        ), keyword)
 
     # --------------------------------------------------------
     # Expressions
@@ -360,6 +371,7 @@ class Parser:
     # --------------------------------------------------------
 
     def parse_expression(self):
+        start = self.current()
         condition = self.parse_comparison()
 
         if self.match("QUESTION"):
@@ -367,11 +379,11 @@ class Parser:
             self.consume("COLON")
             false_expression = self.parse_expression()
 
-            return TernaryOp(
+            return self.at(TernaryOp(
                 condition=condition,
                 true_expression=true_expression,
                 false_expression=false_expression,
-            )
+            ), start)
 
         return condition
 
@@ -391,14 +403,14 @@ class Parser:
 
         if token_type in operators:
             operator = operators[token_type]
-            self.advance()
+            operator_token = self.advance()
             right = self.parse_additive()
 
-            expression = BinaryOp(
+            expression = self.at(BinaryOp(
                 left=expression,
                 operator=operator,
                 right=right,
-            )
+            ), operator_token)
 
             # The grammar permits at most one comparison operator.
             if self.current().type in operators:
@@ -417,11 +429,11 @@ class Parser:
             operator_token = self.advance()
             right = self.parse_multiplicative()
 
-            expression = BinaryOp(
+            expression = self.at(BinaryOp(
                 left=expression,
                 operator=operator_token.value,
                 right=right,
-            )
+            ), operator_token)
 
         return expression
 
@@ -432,11 +444,11 @@ class Parser:
             operator_token = self.advance()
             right = self.parse_primary()
 
-            expression = BinaryOp(
+            expression = self.at(BinaryOp(
                 left=expression,
                 operator=operator_token.value,
                 right=right,
-            )
+            ), operator_token)
 
         return expression
 
@@ -448,7 +460,7 @@ class Parser:
         token = self.current()
 
         if self.match("NUMBER"):
-            return IntegerLiteral(value=int(token.value))
+            return self.at(IntegerLiteral(value=int(token.value)), token)
 
         if self.match("LPAREN"):
             expression = self.parse_expression()
@@ -470,23 +482,23 @@ class Parser:
 
                 self.consume("RPAREN")
 
-                return FunctionCall(
+                return self.at(FunctionCall(
                     name=name,
                     arguments=arguments,
-                )
+                ), token)
 
             # Array access: numbers[index]
             if self.match("LBRACKET"):
                 index = self.parse_expression()
                 self.consume("RBRACKET")
 
-                return ArrayAccess(
+                return self.at(ArrayAccess(
                     name=name,
                     index=index,
-                )
+                ), token)
 
             # Ordinary variable: x
-            return Variable(name=name)
+            return self.at(Variable(name=name), token)
 
         raise SyntaxError(
             f"Expected an expression, got {token.value!r} "
