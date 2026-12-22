@@ -20,6 +20,14 @@ class Emitter:
         self._reg = 0
         self._label = 0
         self.scope = ""          # current function name, "" in main
+        self.data = {}           # memory label -> number of words, for .data
+
+    def declare_data(self, label, words=1):
+        # Sibling blocks may reuse a name, so keep the largest size asked for.
+        self.data[label] = max(self.data.get(label, 0), words)
+
+    def live_regs(self):        # $t registers holding values right now
+        return [f"$t{i}" for i in range(self._reg)]
 
     def emit(self, op, *args):
         self.code.append(Instr(op, tuple(str(a) for a in args)))
