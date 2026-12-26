@@ -173,9 +173,9 @@ fn_square:
     lw $t1, f6_square_n
     mul $t0, $t0, $t1
     move $v0, $t0
-    j fn_square_end
+    j end_square
     li $v0, 0
-fn_square_end:
+end_square:
     lw $ra, 0($sp)
     addi $sp, $sp, 4
     jr $ra
@@ -204,9 +204,9 @@ fn_combine:
     sw $t0, f7_combine_result
     lw $t0, f7_combine_result
     move $v0, $t0
-    j fn_combine_end
+    j end_combine
     li $v0, 0
-fn_combine_end:
+end_combine:
     lw $ra, 0($sp)
     addi $sp, $sp, 4
     jr $ra
@@ -235,9 +235,9 @@ L4:
 L5:
     lw $t0, f6_sum_to_total
     move $v0, $t0
-    j fn_sum_to_end
+    j end_sum_to
     li $v0, 0
-fn_sum_to_end:
+end_sum_to:
     lw $ra, 0($sp)
     addi $sp, $sp, 4
     jr $ra

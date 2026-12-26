@@ -17,6 +17,7 @@ except ImportError:          # the file may be called error.py
 
 
 MAX_PARAMETERS = 4          # arguments are passed in $a0-$a3
+MAX_INTEGER = 2**31 - 1     # largest value a 32-bit register can hold
 COMPARISONS = {"<", ">", "<=", ">=", "==", "!="}
 
 
@@ -225,6 +226,12 @@ class SemanticChecker:
 
     def check_expression(self, node):
         if isinstance(node, IntegerLiteral):
+            # MARS does not complain about a bigger number, it silently
+            # keeps the low 32 bits.
+            if node.value > MAX_INTEGER:
+                raise CompileError(
+                    line_of(node), f"number {node.value} does not fit in 32 bits"
+                )
             return
 
         if isinstance(node, Variable):

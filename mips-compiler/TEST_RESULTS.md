@@ -25,27 +25,24 @@ The example program in README.md also runs, and prints 15.
 
 ## Test suite
 
-103 passed, 0 failed:
+105 passed, 0 failed:
 
 | File | Tests |
 |---|---|
 | test_lexer.py | 9 |
 | test_parser.py | 9 |
 | test_semantic.py | 8 |
-| test_codegen.py | 31 |
-| test_compiler.py | 25 |
+| test_codegen.py | 32 |
+| test_compiler.py | 26 |
 | test_samples.py | 21 |
 
-`test_compiler.py` has the invalid programs (23 of them). Each one must stop
+`test_compiler.py` has the invalid programs (24 of them). Each one must stop
 with `error: ...` and write no output file.
 
 ## Known limits
 
 - An expression that needs more than ten `$t` registers at once is rejected.
 - An array index that is not a constant is not checked against the size.
-- A number above 2147483647 is not rejected, and prints a wrong value.
-- Functions named `add` and `add_end` in one program give the same label
-  twice, so MARS does not assemble it.
 
 ## Run it again
 
