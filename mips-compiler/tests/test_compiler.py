@@ -42,6 +42,7 @@ def test_valid_program_writes_the_asm_file(monkeypatch, tmp_path):
     ("int main() { { int x = 1; } print(x); }", "'x' is not declared"),
     ("int main() {\n int x;\n int x;\n}", "line 3: 'x' is already declared (line 2)"),
     ("int f(int a) { int a; return a; }\nint main() { }", "'a' is already declared"),
+    ("int main() { print(2147483648); }", "does not fit in 32 bits"),
     # semantic: arrays
     ("int main() { int x; x[0] = 1; }", "'x' is not an array"),
     ("int main() { int a[2]; a = 1; }", "array 'a' used without an index"),

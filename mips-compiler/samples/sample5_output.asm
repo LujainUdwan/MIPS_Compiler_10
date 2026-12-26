@@ -60,18 +60,18 @@ fn_sign:
     li $t1, 1
     subu $t0, $t0, $t1
     move $v0, $t0
-    j fn_sign_end
+    j end_sign
 L1:
     lw $t0, f4_sign_n
     li $t1, 0
     bne $t0, $t1, L2
     li $t0, 0
     move $v0, $t0
-    j fn_sign_end
+    j end_sign
 L2:
     li $t0, 1
     move $v0, $t0
-    j fn_sign_end
+    j end_sign
     li $t0, 999
     move $a0, $t0
     li $v0, 1
@@ -80,7 +80,7 @@ L2:
     li $v0, 11
     syscall
     li $v0, 0
-fn_sign_end:
+end_sign:
     lw $ra, 0($sp)
     addi $sp, $sp, 4
     jr $ra

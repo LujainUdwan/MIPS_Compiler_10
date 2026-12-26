@@ -247,7 +247,7 @@ def test_function_saves_ra_and_copies_parameters():
         "sw $a1, f3_add_b",
     ])
     assert lines[-4:] == [
-        "fn_add_end:",
+        "end_add:",
         "lw $ra, 0($sp)",
         "addi $sp, $sp, 4",
         "jr $ra",
@@ -260,7 +260,7 @@ def test_return_puts_the_value_in_v0():
         int main() { print(one(5)); }
     """)
 
-    assert appear_in_order(lines, ["li $t0, 1", "move $v0, $t0", "j fn_one_end"])
+    assert appear_in_order(lines, ["li $t0, 1", "move $v0, $t0", "j end_one"])
 
 
 def test_return_in_main_jumps_to_the_exit():
@@ -346,3 +346,14 @@ def test_long_expression_reuses_registers():
 
     # Each term is added as soon as it is loaded, so $t0-$t2 are enough.
     assert not any("$t3" in line for line in lines)
+
+
+def test_function_named_like_an_end_label():
+    lines = code_lines("""
+        int add(int a) { return a; }
+        int add_end(int a) { return a + 1; }
+        int main() { print(add(1) + add_end(1)); }
+    """)
+    labels = [line for line in lines if line.endswith(":")]
+
+    assert len(labels) == len(set(labels))

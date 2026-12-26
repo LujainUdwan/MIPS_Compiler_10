@@ -30,6 +30,11 @@ def function_label(name):
     return f"fn_{name}"
 
 
+def function_end_label(name):
+    # Not "fn_<name>_end": that is the label of a function called <name>_end.
+    return f"end_{name}"
+
+
 def gen_branch_false(cond, label, em):
     """Jump to label when the Compare is false."""
     if not (isinstance(cond, BinaryOp) and cond.operator in BRANCH_IF_FALSE):
@@ -83,7 +88,7 @@ def gen_flow_stmt(node, em):
         reg = codegen_expr.gen_expr(node.expression, em)
         if em.scope:
             em.emit("move", "$v0", reg)
-            em.emit("j", f"{function_label(em.scope)}_end")
+            em.emit("j", function_end_label(em.scope))
         else:
             # Returning from main just ends the program; the value is not used.
             em.emit("j", "main_exit")
@@ -132,8 +137,7 @@ def gen_call(node, em):
 
 def gen_function(node, em):
     em.scope = node.name
-    label = function_label(node.name)
-    em.label(label)
+    em.label(function_label(node.name))
     em.emit("addi", "$sp", "$sp", -4)
     em.emit("sw", "$ra", "0($sp)")
 
@@ -144,7 +148,7 @@ def gen_function(node, em):
     gen_block(node.body, em)
 
     em.emit("li", "$v0", 0)         # reached only if no return ran
-    em.label(f"{label}_end")
+    em.label(function_end_label(node.name))
     em.emit("lw", "$ra", "0($sp)")
     em.emit("addi", "$sp", "$sp", 4)
     em.emit("jr", "$ra")
