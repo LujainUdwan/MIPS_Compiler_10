@@ -27,9 +27,13 @@ def test_undeclared_variable_fails():
         check_source("int main() { print(x); }")
 
 
-def test_return_in_main_fails():
-    with pytest.raises(CompileError, match="only allowed inside a function"):
-        check_source("int main() { return 1; }")
+def test_return_in_main_passes():
+    check_source("int main() { return 0; }")
+
+
+def test_return_in_main_checks_its_value():
+    with pytest.raises(CompileError, match="'x' is not declared"):
+        check_source("int main() { return x; }")
 
 
 def test_wrong_function_argument_count_fails():

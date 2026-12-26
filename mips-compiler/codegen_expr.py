@@ -41,7 +41,12 @@ def generate(program):
 
 def gen_expr(node, em):
     """Emit code for Num/Var/ArrayRef/BinOp; return the register with the result.
-    Pass Call and Ternary to codegen_flow."""
+    Pass Call and Ternary to codegen_flow.
+
+    The result is always in the first register that was free on entry, and
+    the other registers used on the way are free again on return."""
+    used = len(em.live_regs())
+
     if isinstance(node, IntegerLiteral):
         reg = em.new_reg()
         em.emit("li", reg, node.value)
@@ -55,6 +60,7 @@ def gen_expr(node, em):
     if isinstance(node, ArrayAccess):
         address = element_address(node.name, node.index, em)
         em.emit("lw", address, f"0({address})")
+        em.keep_regs(used + 1)
         return address
 
     if isinstance(node, BinaryOp):
@@ -63,6 +69,7 @@ def gen_expr(node, em):
         left = gen_expr(node.left, em)
         right = gen_expr(node.right, em)
         em.emit(ARITHMETIC[node.operator], left, left, right)
+        em.keep_regs(used + 1)
         return left
 
     if isinstance(node, FunctionCall):

@@ -1,0 +1,21 @@
+// Early returns, code after a return, a variable that is never used
+int sign(int n) {
+    if (n < 0) {
+        return 0 - 1;
+    }
+    if (n == 0) {
+        return 0;
+    }
+    return 1;
+    print(999);
+}
+
+int main() {
+    int unused = 42;
+    int x = 1;
+    x = 6;
+
+    print(sign(0 - x));
+    print(sign(x - 6));
+    print(sign(x));
+}

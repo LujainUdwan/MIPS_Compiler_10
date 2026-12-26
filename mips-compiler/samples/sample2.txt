@@ -1,0 +1,22 @@
+// All six comparisons, with smaller, larger and equal values
+int main() {
+    int a = 3;
+    int b = 7;
+    int count = 0;
+
+    if (a < b) { print(1); } else { print(0); }
+    if (a > b) { print(1); } else { print(0); }
+    if (a <= 3) { print(1); } else { print(0); }
+    if (a >= b) { print(1); } else { print(0); }
+    if (a == b) { print(1); } else { print(0); }
+    if (a != b) { print(1); } else { print(0); }
+
+    // Equal values: only <=, >= and == are true.
+    if (a < a) { count = count + 1; }
+    if (a > a) { count = count + 1; }
+    if (a <= a) { count = count + 10; }
+    if (a >= a) { count = count + 10; }
+    if (a == a) { count = count + 10; }
+    if (a != a) { count = count + 1; }
+    print(count);
+}

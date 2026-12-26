@@ -1,0 +1,21 @@
+// Ternary: max, min, nested and inside a larger expression.
+// old is a copy of a taken before a changes.
+int main() {
+    int a = 8;
+    int b = 3;
+    int old = a;
+    int max;
+    int min;
+
+    max = (a > b) ? a : b;
+    min = (a < b) ? a : b;
+    print(max);
+    print(min);
+
+    a = 0;
+    print(old);
+    print(a);
+
+    print(100 + (a == 0 ? 1 : 2) * 10);
+    print(b > 5 ? 1 : (b > 2 ? 2 : 3));
+}
