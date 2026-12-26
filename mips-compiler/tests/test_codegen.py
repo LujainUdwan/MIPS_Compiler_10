@@ -263,6 +263,12 @@ def test_return_puts_the_value_in_v0():
     assert appear_in_order(lines, ["li $t0, 1", "move $v0, $t0", "j fn_one_end"])
 
 
+def test_return_in_main_jumps_to_the_exit():
+    lines = code_lines("int main() { print(1); return 0; print(2); }")
+
+    assert appear_in_order(lines, ["syscall", "j main_exit", "li $t0, 2", "main_exit:"])
+
+
 def test_function_call_passes_arguments_and_reads_v0():
     lines = code_lines("""
         int add(int a, int b) { return a + b; }
@@ -275,7 +281,7 @@ def test_function_call_passes_arguments_and_reads_v0():
         "move $a0, $t0",
         "move $a1, $t1",
         "jal fn_add",
-        "move $t2, $v0",
+        "move $t0, $v0",
     ])
 
 
@@ -294,7 +300,7 @@ def test_call_saves_registers_still_in_use():
         "sw $t0, 0($sp)",
         "jal fn_f",
         "lw $t0, 0($sp)",
-        "addu $t0, $t0, $t3",
+        "addu $t0, $t0, $t1",
     ])
 
 
@@ -328,3 +334,15 @@ def test_sibling_blocks_reserve_the_largest_array():
     """)
 
     assert "v_z: .word 0:6\n" in asm
+
+
+def test_long_expression_reuses_registers():
+    lines = code_lines("""
+        int main() {
+            int a[2];
+            print(a[0] + a[1] + a[0] + a[1] + a[0] + a[1] + a[0] + a[1]);
+        }
+    """)
+
+    # Each term is added as soon as it is loaded, so $t0-$t2 are enough.
+    assert not any("$t3" in line for line in lines)

@@ -87,7 +87,7 @@ class Parser:
         return Program(functions=functions, main=main)
 
     def parse_function(self):
-        self.consume("INT")
+        line = self.consume("INT").line
         name = self.consume("IDENTIFIER").value
 
         self.consume("LPAREN")
@@ -100,6 +100,7 @@ class Parser:
             name=name,
             parameters=parameters,
             body=body,
+            line=line,
         )
 
     def parse_main(self):
@@ -127,8 +128,8 @@ class Parser:
 
         while True:
             self.consume("INT", "Expected int in parameter")
-            name = self.consume("IDENTIFIER").value
-            parameters.append(Parameter(name=name))
+            name = self.consume("IDENTIFIER")
+            parameters.append(Parameter(name=name.value, line=name.line))
 
             if not self.match("COMMA"):
                 break
@@ -188,7 +189,7 @@ class Parser:
     # --------------------------------------------------------
 
     def parse_declaration(self):
-        self.consume("INT")
+        line = self.consume("INT").line
         name = self.consume("IDENTIFIER").value
 
         # Array declaration: int numbers[10];
@@ -208,7 +209,7 @@ class Parser:
             self.consume("RBRACKET")
             self.consume("SEMICOLON")
 
-            return ArrayDecl(name=name, size=size)
+            return ArrayDecl(name=name, size=size, line=line)
 
         # Variable declaration: int x; or int x = 5;
         initializer = None
@@ -221,6 +222,7 @@ class Parser:
         return VariableDecl(
             name=name,
             initializer=initializer,
+            line=line,
         )
 
     # --------------------------------------------------------
@@ -228,7 +230,7 @@ class Parser:
     # --------------------------------------------------------
 
     def parse_assignment_statement(self):
-        name = self.consume("IDENTIFIER").value
+        name = self.consume("IDENTIFIER")
         assignment = self.parse_assignment_after_name(name)
         self.consume("SEMICOLON")
         return assignment
@@ -242,9 +244,10 @@ class Parser:
             expression = self.parse_expression()
 
             return ArrayAssignment(
-                name=name,
+                name=name.value,
                 index=index,
                 expression=expression,
+                line=name.line,
             )
 
         # Scalar assignment: x = value
@@ -253,8 +256,9 @@ class Parser:
         expression = self.parse_expression()
 
         return Assignment(
-            name=name,
+            name=name.value,
             expression=expression,
+            line=name.line,
         )
 
     # --------------------------------------------------------
@@ -271,18 +275,18 @@ class Parser:
         return PrintStatement(expression=expression)
 
     def parse_return(self):
-        self.consume("RETURN")
+        line = self.consume("RETURN").line
         expression = self.parse_expression()
         self.consume("SEMICOLON")
 
-        return ReturnStatement(expression=expression)
+        return ReturnStatement(expression=expression, line=line)
 
     # --------------------------------------------------------
     # Conditions and control flow
     # --------------------------------------------------------
 
     def parse_if(self):
-        self.consume("IF")
+        line = self.consume("IF").line
         self.consume("LPAREN")
         condition = self.parse_comparison()
         self.consume("RPAREN")
@@ -297,10 +301,11 @@ class Parser:
             condition=condition,
             then_block=then_block,
             else_block=else_block,
+            line=line,
         )
 
     def parse_while(self):
-        self.consume("WHILE")
+        line = self.consume("WHILE").line
         self.consume("LPAREN")
         condition = self.parse_comparison()
         self.consume("RPAREN")
@@ -310,14 +315,15 @@ class Parser:
         return WhileStatement(
             condition=condition,
             body=body,
+            line=line,
         )
 
     def parse_for(self):
-        self.consume("FOR")
+        line = self.consume("FOR").line
         self.consume("LPAREN")
 
         # for_init = identifier "=" expression
-        init_name = self.consume("IDENTIFIER").value
+        init_name = self.consume("IDENTIFIER")
         init = self.parse_assignment_after_name(init_name)
         self.consume("SEMICOLON")
 
@@ -325,7 +331,7 @@ class Parser:
         self.consume("SEMICOLON")
 
         # for_update = identifier "=" expression
-        update_name = self.consume("IDENTIFIER").value
+        update_name = self.consume("IDENTIFIER")
         update = self.parse_assignment_after_name(update_name)
 
         self.consume("RPAREN")
@@ -334,12 +340,14 @@ class Parser:
         # The grammar requires scalar assignments for init/update.
         if not isinstance(init, Assignment):
             raise SyntaxError(
-                "Array assignment is not allowed in for initialization"
+                f"Array assignment is not allowed in for initialization "
+                f"at line {init.line}"
             )
 
         if not isinstance(update, Assignment):
             raise SyntaxError(
-                "Array assignment is not allowed in for update"
+                f"Array assignment is not allowed in for update "
+                f"at line {update.line}"
             )
 
         return ForStatement(
@@ -347,6 +355,7 @@ class Parser:
             condition=condition,
             update=update,
             body=body,
+            line=line,
         )
 
     # --------------------------------------------------------
@@ -371,6 +380,7 @@ class Parser:
                 condition=condition,
                 true_expression=true_expression,
                 false_expression=false_expression,
+                line=condition.line,
             )
 
         return condition
@@ -391,13 +401,14 @@ class Parser:
 
         if token_type in operators:
             operator = operators[token_type]
-            self.advance()
+            line = self.advance().line
             right = self.parse_additive()
 
             expression = BinaryOp(
                 left=expression,
                 operator=operator,
                 right=right,
+                line=line,
             )
 
             # The grammar permits at most one comparison operator.
@@ -421,6 +432,7 @@ class Parser:
                 left=expression,
                 operator=operator_token.value,
                 right=right,
+                line=operator_token.line,
             )
 
         return expression
@@ -436,6 +448,7 @@ class Parser:
                 left=expression,
                 operator=operator_token.value,
                 right=right,
+                line=operator_token.line,
             )
 
         return expression
@@ -448,7 +461,7 @@ class Parser:
         token = self.current()
 
         if self.match("NUMBER"):
-            return IntegerLiteral(value=int(token.value))
+            return IntegerLiteral(value=int(token.value), line=token.line)
 
         if self.match("LPAREN"):
             expression = self.parse_expression()
@@ -473,6 +486,7 @@ class Parser:
                 return FunctionCall(
                     name=name,
                     arguments=arguments,
+                    line=token.line,
                 )
 
             # Array access: numbers[index]
@@ -483,10 +497,11 @@ class Parser:
                 return ArrayAccess(
                     name=name,
                     index=index,
+                    line=token.line,
                 )
 
             # Ordinary variable: x
-            return Variable(name=name)
+            return Variable(name=name, line=token.line)
 
         raise SyntaxError(
             f"Expected an expression, got {token.value!r} "

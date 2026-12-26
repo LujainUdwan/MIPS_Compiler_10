@@ -174,11 +174,7 @@ class SemanticChecker:
             self.check_expression(node.expression)
 
         elif isinstance(node, ReturnStatement):
-            # CHANGED: return is only allowed inside a function.
-            if self.current_function is None:
-                raise CompileError(
-                    line_of(node), "'return' is only allowed inside a function"
-                )
+            # Allowed in main too, where it ends the program.
             self.check_expression(node.expression)
 
         elif isinstance(node, IfStatement):

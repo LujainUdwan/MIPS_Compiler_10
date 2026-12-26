@@ -85,8 +85,7 @@ def gen_flow_stmt(node, em):
             em.emit("move", "$v0", reg)
             em.emit("j", f"{function_label(em.scope)}_end")
         else:
-            # The semantic pass rejects this today; if it is ever allowed,
-            # returning from main just ends the program.
+            # Returning from main just ends the program; the value is not used.
             em.emit("j", "main_exit")
 
     else:
@@ -95,6 +94,7 @@ def gen_flow_stmt(node, em):
 
 def gen_ternary(node, em):
     """Return the register holding the chosen value."""
+    used = len(em.live_regs())
     result = em.new_reg()
     false_label, end_label = em.new_label(), em.new_label()
     gen_branch_false(node.condition, false_label, em)
@@ -105,6 +105,7 @@ def gen_ternary(node, em):
     value = codegen_expr.gen_expr(node.false_expression, em)
     em.emit("move", result, value)
     em.label(end_label)
+    em.keep_regs(used + 1)
     return result
 
 
@@ -123,6 +124,7 @@ def gen_call(node, em):
         em.emit("lw", reg, "0($sp)")
         em.emit("addi", "$sp", "$sp", 4)
 
+    em.keep_regs(len(saved))        # the arguments are not needed any more
     result = em.new_reg()
     em.emit("move", result, "$v0")
     return result

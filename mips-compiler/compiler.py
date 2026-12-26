@@ -17,7 +17,9 @@ def main():
             program = parse(tokenize(f.read()))
         check(program)
         asm = generate(program)
-    except CompileError as e:
+    # The lexer and parser raise SyntaxError; RuntimeError means an expression
+    # needed more than the ten $t registers.
+    except (CompileError, SyntaxError, RuntimeError, OSError) as e:
         sys.exit(f"error: {e}")
     with open(args.output, "w") as f:
         f.write(asm)

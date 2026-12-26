@@ -1,0 +1,23 @@
+// Arrays: computed indexes, and a write between two reads of the
+// same element
+int main() {
+    int a[6];
+    int i;
+    int j = 2;
+
+    for (i = 0; i < 6; i = i + 1) {
+        a[i] = i * i;
+    }
+    print(a[5]);
+    print(a[j * 2 - 1]);
+    print(a[a[j]]);
+
+    i = 2;
+    print(a[i] + a[i]);
+    a[j] = 50;
+    print(a[i]);
+
+    a[i + 1] = a[i] - a[0];
+    print(a[3]);
+    print(a[0] + a[1] + a[2] + a[3] + a[4] + a[5]);
+}

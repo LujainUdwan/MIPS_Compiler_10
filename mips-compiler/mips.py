@@ -46,6 +46,9 @@ class Emitter:
         self._reg += 1
         return reg
 
+    def keep_regs(self, count): # free every $t register after the first count
+        self._reg = count
+
     def reset_regs(self):       # call at the start of each statement
         self._reg = 0
 

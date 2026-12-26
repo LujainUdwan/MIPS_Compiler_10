@@ -1,0 +1,13 @@
+// Arithmetic on constants: precedence, parentheses, negative results
+int main() {
+    int a = 2 + 3 * 4;
+    int b = (2 + 3) * 4;
+    int c = 10 - 3 - 2;
+    int d = 0 - 5;
+
+    print(a);
+    print(b);
+    print(c);
+    print(d * a + b);
+    print((1 + 2) * (3 + 4) - 6 * 2);
+}

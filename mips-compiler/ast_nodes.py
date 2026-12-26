@@ -1,15 +1,18 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 # ============================================================
 # Base classes
 # ============================================================
 
+@dataclass
 class ASTNode:
     """Base class for every AST node."""
-    pass
+    # Source line, used in error messages. It is not part of the node's
+    # value, so two equal expressions on different lines still compare equal.
+    line: int = field(default=0, compare=False, repr=False, kw_only=True)
 
 
 class Expression(ASTNode):

@@ -1,0 +1,39 @@
+// Functions: four parameters, calls as arguments, a call inside an
+// expression, in a condition, in an index and in a loop
+int square(int n) {
+    return n * n;
+}
+
+int combine(int a, int b, int c, int d) {
+    int result = a * 1000 + b * 100;
+    result = result + c * 10 + d;
+    return result;
+}
+
+int sum_to(int n) {
+    int i;
+    int total = 0;
+    for (i = 1; i <= n; i = i + 1) {
+        total = total + i;
+    }
+    return total;
+}
+
+int main() {
+    int values[5];
+    int n = 3;
+    int i;
+
+    print(combine(1, 2, 3, 4));
+    print(combine(square(1), square(2), n, square(n)));
+    print(n * 2 + square(n + 1) - n);
+
+    if (square(n) >= 9) {
+        values[square(2)] = sum_to(10);
+    }
+    print(values[4]);
+
+    for (i = 0; i <= 2; i = i + 1) {
+        print(sum_to(i) * square(i));
+    }
+}

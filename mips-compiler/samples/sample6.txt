@@ -1,0 +1,29 @@
+// Loops that run zero times, and a branch that is never taken
+int main() {
+    int i;
+    int n = 0;
+    int total = 7;
+
+    for (i = 0; i < n; i = i + 1) {
+        total = 0;
+    }
+    print(total);
+    print(i);
+
+    while (n > 0) {
+        print(999);
+        n = n - 1;
+    }
+
+    if (1 > 2) {
+        print(999);
+    }
+
+    // The same loop shape, but this one runs.
+    n = 3;
+    for (i = 0; i < n; i = i + 1) {
+        total = total + i;
+    }
+    print(total);
+    print(i);
+}

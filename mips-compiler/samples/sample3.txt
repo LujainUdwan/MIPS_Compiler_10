@@ -1,0 +1,26 @@
+// Variables reassigned inside a branch and inside a loop.
+// x and k do not keep the constant they start with.
+int main() {
+    int x = 5;
+    int y = 10;
+    int k = 2;
+    int i = 0;
+
+    if (y > 8) {
+        x = y + 1;
+    }
+    print(x);
+
+    while (i < 3) {
+        k = k * 2;
+        i = i + 1;
+    }
+    print(k);
+
+    if (k < 0) {
+        y = 99;
+    } else {
+        y = y - 1;
+    }
+    print(y);
+}
