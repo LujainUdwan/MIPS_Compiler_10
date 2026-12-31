@@ -53,3 +53,16 @@ From the `mips-compiler` folder:
 
 The MARS tests are skipped unless `MARS_JAR` holds the path of the MARS jar
 file and `java` is on the PATH.
+
+
+## Constant folding (`--opt cf`)
+
+| Sample | Operations folded | Baseline instructions | With cf | Reduction |
+|---|---|---|---|---|
+| sample1 | 12 | 73 | 49 | 32.9% |
+| sample5 | 1 | 73 | 71 | 2.7% |
+| sample7 | 11 | 93 | 71 | 23.7% |
+| sample11 | 16 | 123 | 91 | 26.0% |
+| sample12 | 9 | 97 | 79 | 18.6% |
+
+The other samples have no operation on two constants, so nothing changes.
