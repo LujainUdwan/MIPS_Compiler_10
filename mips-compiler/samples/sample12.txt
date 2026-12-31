@@ -1,0 +1,26 @@
+// Constant folding: a constant inside a loop is worked out only once,
+// and expressions with a variable are folded only in part
+int main() {
+    int i;
+    int x = 7;
+    int total = 0;
+
+    for (i = 0; i < 2 * 5; i = i + 1) {
+        total = total + 60 * 60 + 4 * 25;
+    }
+    print(total);
+
+    // The 2 * 3 is folded, the addition to x is not.
+    print(x + 2 * 3);
+
+    // Not folded: this is (x + 2) + 3, so no operation has two constants.
+    print(x + 2 + 3);
+
+    // Folded in the condition and in both choices.
+    print(x > 2 + 2 ? 10 * 10 : 5 - 6);
+
+    while (x > 10 - 8) {
+        x = x - (1 + 1);
+    }
+    print(x);
+}
