@@ -53,3 +53,36 @@ class ConstantFolder:
 
         self.folded += 1
         return IntegerLiteral(wrap32(result), line=node.line)
+      
+    def visit(self, node):
+        """Fold every expression inside a statement."""
+        if isinstance(node, Block):
+            for statement in node.statements:
+                self.visit(statement)
+
+        elif isinstance(node, VariableDecl):
+            if node.initializer is not None:
+                node.initializer = self.fold(node.initializer)
+
+        elif isinstance(node, (Assignment, PrintStatement, ReturnStatement)):
+            node.expression = self.fold(node.expression)
+
+        elif isinstance(node, ArrayAssignment):
+            node.index = self.fold(node.index)
+            node.expression = self.fold(node.expression)
+
+        elif isinstance(node, IfStatement):
+            node.condition = self.fold(node.condition)
+            self.visit(node.then_block)
+            if node.else_block is not None:
+                self.visit(node.else_block)
+
+        elif isinstance(node, WhileStatement):
+            node.condition = self.fold(node.condition)
+            self.visit(node.body)
+
+        elif isinstance(node, ForStatement):
+            self.visit(node.init)
+            node.condition = self.fold(node.condition)
+            self.visit(node.update)
+            self.visit(node.body)      
