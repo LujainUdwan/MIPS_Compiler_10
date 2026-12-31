@@ -57,7 +57,7 @@ If the source program has an error, the compiler prints a message starting with
 | Flag | Optimization |
 |---|---|
 | `none` | No optimization (the baseline) |
-
+| `cf` | Constant folding |
 ## Run the tests
 
 ```bash

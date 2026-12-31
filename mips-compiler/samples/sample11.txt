@@ -1,0 +1,26 @@
+// Constant folding: constants in every place an expression can appear
+int area(int w, int h) {
+    return w * h + 10 * 10;
+}
+
+int main() {
+    int a[6];
+    int day = 24 * 60 * 60;
+    int neg = 3 - 5 * 2;
+    int big = 2147483647 + 1;
+
+    print(day);
+    print(neg);
+    print(big);
+
+    a[2 + 3] = (1 + 2) * (3 + 4);
+    print(a[10 - 5]);
+
+    print(area(2 * 3, 4 + 1));
+
+    if (neg < 2 - 4) {
+        print(100 * 2 + 1);
+    } else {
+        print(0);
+    }
+}
