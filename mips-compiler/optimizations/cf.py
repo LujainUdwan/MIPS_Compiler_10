@@ -86,3 +86,16 @@ class ConstantFolder:
             node.condition = self.fold(node.condition)
             self.visit(node.update)
             self.visit(node.body)      
+            
+            
+            
+            
+            
+def fold_constants(program):
+    """Run constant folding on the whole program."""
+    folder = ConstantFolder()
+    for function in program.functions:
+        folder.visit(function.body)
+    folder.visit(program.main.body)
+    print(f"cf: {folder.folded} operations folded")
+    return program            
